@@ -112,10 +112,11 @@ Interpretation choices where the policy is silent:
 - Breaking a rule (5, 6, 7, 8) means `REJECTED`. `MANUAL_REVIEW` is used only where the policy says so, or where the pipeline could not do its job.
 - A taxi ride outside 06:00 to 22:00 or at the weekend is not accepted as business travel.
 - Any alcohol on the document rejects the claim, because there is no partial approval.
+- Rules 5 to 8 apply to every category. Public transport is "always approved" only when the amount matches and the purpose is clear, so a bus ticket claimed at three times its price is rejected.
 
 ## With more time
 
-- Steadier categories. Decisions were the same in all three full runs, but the 4B model's category for a few items moved between prompt versions; in the committed run the game controller in claim 10 is `other` where `equipment` would be better (Gemini gets it right). A golden set (below) and a larger model for this one field would fix it.
+- Steadier categories. While tuning the prompt, the 4B model's answers moved: one earlier prompt version approved the vague claim 11 (fixed with a dedicated `description_vague` field), and the category of a few items changed between versions. The last three full runs gave identical decisions; in the committed run the game controller in claim 10 is `other` where `equipment` would be better (Gemini gets it right). A golden set (below) and a larger model for this one field would fix it.
 - Cache model answers per claim so a rerun only calls the model for new or changed claims.
 - Run the model twice on judgement flags (personal, business purpose) and send disagreements to `MANUAL_REVIEW`.
 - Partial approval: reimburse a meal minus the alcohol instead of rejecting it.
@@ -130,7 +131,7 @@ Interpretation choices where the policy is silent:
 - Any change to the prompt, schema, model or model version must pass this comparison before merge. Report accuracy per field and list every changed row, so a change that fixes one claim and breaks another is visible.
 - Store the model's raw facts per claim next to the results. A diff of facts shows whether a change came from the model or from the rules.
 - The rules in `decide()` stay covered by unit tests that run without a model, in CI on every commit.
-- Temperature is 0 and the model tag is pinned, so runs are comparable.
+- Temperature is 0. Pin an exact model version instead of an alias like `latest`, so runs stay comparable.
 
 ## Docs
 
