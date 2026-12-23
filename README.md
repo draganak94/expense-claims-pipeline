@@ -4,7 +4,7 @@ AI pipeline that processes employee expense claims. For each claim it reads the 
 
 ## Run
 
-Requirements: Python 3.10+, `pdftotext` (`sudo apt install poppler-utils`) and a model provider. The default is an Ollama server with the model pulled (`ollama pull qwen3:4b`). No Python packages to install.
+Requirements: Python 3.10+, `pdftotext` (`sudo apt install poppler-utils`) and a model behind an OpenAI-compatible API. No Python packages to install.
 
 ```sh
 cp .env.example .env
@@ -13,39 +13,32 @@ python3 -m expenses
 
 This reads `data/claims.csv`, `data/documents/` and `policy.json` and writes `results.csv`. Progress and the raw model answer for each claim go to stderr. All four paths can be changed, see `python3 -m expenses --help`.
 
-The model is configured in `.env` (or with environment variables of the same name, which win over the file):
+The model is set in `.env` (environment variables of the same name win over the file). There is one kind of call, the OpenAI chat completions format, which Ollama, Gemini, OpenAI, Groq, OpenRouter, LM Studio and vLLM all accept. Local or cloud is only a different URL.
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `LLM_PROVIDER` | `ollama` | `ollama`, `gemini` or `openai` |
-| `LLM_BASE_URL` | per provider | API base URL |
-| `LLM_MODEL` | per provider | Model name |
-| `LLM_API_KEY` | not set | Required for `gemini` and `openai`, optional for `ollama` |
+| `LLM_BASE_URL` | `http://vivobook:11434/v1` | API base URL |
+| `LLM_MODEL` | `qwen3:4b` | Model name |
+| `LLM_API_KEY` | not set | Sent as a bearer token when set |
+| `LLM_REASONING_EFFORT` | `none` | Switches off thinking on models that think by default. Leave empty for models that do not accept it |
 | `REQUESTS_PER_MINUTE` | `15` | Rate limit for model calls |
 
-There are only two kinds of call. `ollama` uses Ollama's own API, because that is where thinking can be switched off and the context size set. Everything else uses the OpenAI chat completions format, which Gemini, OpenAI, Groq, OpenRouter, LM Studio and vLLM all accept. `gemini` is that same call with Google's URL and model filled in.
-
-| Provider | Default base URL | Default model |
-|----------|------------------|---------------|
-| `ollama` | `http://vivobook:11434` | `qwen3:4b` |
-| `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-flash-lite-latest` |
-| `openai` | `https://api.openai.com/v1` | `gpt-4o-mini` |
-
-Examples for `.env`:
+Local Ollama, as in `.env.example`:
 
 ```sh
-LLM_PROVIDER=gemini
-LLM_API_KEY=your-key
+LLM_BASE_URL=http://localhost:11434/v1
+LLM_MODEL=qwen3:4b
+LLM_REASONING_EFFORT=none
 ```
+
+Google Gemini (free key from aistudio.google.com/api-keys):
 
 ```sh
-LLM_PROVIDER=openai
-LLM_BASE_URL=https://api.groq.com/openai/v1
-LLM_MODEL=your-model
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+LLM_MODEL=gemini-flash-lite-latest
 LLM_API_KEY=your-key
+LLM_REASONING_EFFORT=
 ```
-
-If a local OpenAI-compatible server needs no key, set `LLM_API_KEY` to any value.
 
 API key: put it in `.env` as `LLM_API_KEY`. `.env` is in `.gitignore`, so it is never committed; only `.env.example` without a key is in the repository. A self-hosted Ollama needs no key.
 
@@ -57,7 +50,7 @@ Tests (no model needed): `python3 -m unittest`
 - `expenses/pipeline.py`: runs all claims and writes the results
 - `expenses/documents.py`: PDF text and parser
 - `expenses/facts.py`: prompt, schema and check of the model's answer
-- `expenses/providers.py`: model calls, `.env` loading, rate limit and retries
+- `expenses/providers.py`: model call, `.env` loading, rate limit and retries
 - `.env.example`: model settings to copy into `.env`
 - `expenses/policy.py`: policy rules and decision
 - `tests/`: unit tests
@@ -66,15 +59,15 @@ Tests (no model needed): `python3 -m unittest`
 
 ## Model
 
-`qwen3:4b` on a self-hosted Ollama server (CPU only, about 14 tokens per second).
+Main model: `qwen3:4b` on a self-hosted Ollama server (CPU only, about 14 tokens per second). `results.csv` comes from this model.
 
 - No API cost, no daily quota, and claim data stays on our hardware.
-- Ollama can constrain the output to a JSON schema, so the answer always parses.
+- The output is constrained to a JSON schema, so the answer always parses.
 - A 4B model is weak at arithmetic and at applying several rules at once. The pipeline is built around that: the model is asked only for facts it is good at, and never for the decision.
 
-The OpenAI-compatible call (used for Gemini and the rest) is unit tested on request and response shape, but was not run against a live API. The committed results come from the Ollama run.
-
 One run of 40 claims takes about 10 minutes, one request at a time.
+
+Cross-check: the same code was run on Google `gemini-flash-lite-latest` (free tier, 15 requests per minute) and the output is in `results_gemini.csv`. That run took 3 minutes. Both models give the same decision and amount on all 40 claims. Categories differ on one claim, noted under "With more time". During the Gemini run the API returned several HTTP 503 and one 403; all were retried and no claim was lost.
 
 ### Where the model ran
 
@@ -91,7 +84,7 @@ docker compose -f deploy/docker-compose.yml up -d
 docker exec ollama ollama pull qwen3:4b
 ```
 
-`deploy/docker-compose.yml` sets those limits (`OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_CONTEXT_LENGTH`) and keeps models in a named volume. Then point the pipeline at it with `LLM_BASE_URL=http://<host>:11434`. Ollama has no authentication, so keep the port inside a trusted network.
+`deploy/docker-compose.yml` sets those limits (`OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_CONTEXT_LENGTH`) and keeps models in a named volume. Then point the pipeline at it with `LLM_BASE_URL=http://<host>:11434/v1`. Ollama has no authentication, so keep the port inside a trusted network.
 
 ## How it arrives at a result
 
@@ -112,7 +105,7 @@ Safeguards:
 - Limits apply per category, so a hotel invoice with dinner and parking is checked as 110 EUR per night, not 140.
 - A client name counts only if it literally appears in the claim description, so the model cannot invent one.
 - Document text is untrusted input. The model's answer is limited to a fixed schema of facts, so text inside a PDF cannot directly write a decision. The input files were checked for hidden text, annotations and scripts; none found.
-- Calls are sequential with a minimum interval taken from `REQUESTS_PER_MINUTE`. HTTP 408, 429, 5xx, timeouts and connection errors are retried up to 5 times with exponential backoff, honouring `Retry-After`. If the model still fails, that claim becomes `MANUAL_REVIEW` and the run continues.
+- Calls are sequential with a minimum interval taken from `REQUESTS_PER_MINUTE`. HTTP 403, 408, 429, 5xx, timeouts and connection errors are retried up to 5 times with exponential backoff, honouring `Retry-After`. If the model still fails, that claim becomes `MANUAL_REVIEW` and the run continues.
 
 Interpretation choices where the policy is silent:
 
@@ -122,7 +115,7 @@ Interpretation choices where the policy is silent:
 
 ## With more time
 
-- Steadier categories. Decisions were the same in all three full runs, but the 4B model's category for a few items moved between prompt versions; in the committed run the game controller in claim 10 is `other` where `equipment` would be better. A golden set (below) and a larger model for this one field would fix it.
+- Steadier categories. Decisions were the same in all three full runs, but the 4B model's category for a few items moved between prompt versions; in the committed run the game controller in claim 10 is `other` where `equipment` would be better (Gemini gets it right). A golden set (below) and a larger model for this one field would fix it.
 - Cache model answers per claim so a rerun only calls the model for new or changed claims.
 - Run the model twice on judgement flags (personal, business purpose) and send disagreements to `MANUAL_REVIEW`.
 - Partial approval: reimburse a meal minus the alcohol instead of rejecting it.

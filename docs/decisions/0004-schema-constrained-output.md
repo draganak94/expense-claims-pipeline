@@ -9,7 +9,7 @@ Code reads the model reply, so it must parse and cover every line item.
 
 ## Decision
 
-Pass a JSON schema in Ollama's `format` field, built per document with one `item_N` object per line item.
+Pass a JSON schema in the request (`response_format` of type `json_schema`), built per document with one `item_N` object per line item.
 
 ## Consequences
 

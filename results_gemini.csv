@@ -1,0 +1,41 @@
+id,category,amount_eur,decision,reasoning
+1,meal,22.00,REJECTED,"Rejected: alcohol is not reimbursed (Draft beer 0.5 l, Plum brandy 0.03 l)."
+2,software,480.00,MANUAL_REVIEW,Needs review: software worth 480.00 EUR is over the 200 EUR approval limit; check that the purchase is needed and was agreed in advance.
+3,accommodation,110.00,APPROVED,The document shows a 1-night hotel stay fitting the claim description for the Belgrade conference. The amount matches the claim and accommodation at 110.00 EUR per night is within the 120 EUR limit.
+4,meal,60.00,APPROVED,The document shows a restaurant lunch fitting the claim description of a client meal. The amount matches the claim and meal with client Omega Ltd is within the 80 EUR limit.
+5,services,150.00,APPROVED,"The document shows a conference room rental, which matches the claim description for a client presentation. The amount matches the claim and services is within the 200 EUR limit."
+6,meal,25.00,APPROVED,The document shows a lunch receipt that matches the employee claim description. The amount matches the claim and meal without a named client is within the 30 EUR limit.
+7,software,80.00,APPROVED,The document shows a project management software license fitting the claim description. The amount matches the claim and software is within the 200 EUR limit.
+8,meal,18.00,MANUAL_REVIEW,Needs review: the same receipt 33311/2026 from Kod Lale Restaurant is also attached to claim 23; check which claim is valid and that it is paid only once.
+9,meal,95.00,REJECTED,"Rejected: meal with client Delta Ltd costs 95.00 EUR, over the 80 EUR limit."
+10,equipment,90.00,REJECTED,"Rejected: looks like a personal expense (The document shows a game controller and video game, which does not fit the headset claim)."
+11,services,60.00,REJECTED,Rejected: no clear business purpose (The document shows services as agreed matching the claim description of misc).
+12,equipment,200.00,APPROVED,"The document shows a mechanical keyboard and wireless mouse, which fits the claim description. The amount matches the claim and equipment is within the 200 EUR limit."
+13,transport,10.00,REJECTED,Rejected: the claim says 30.00 EUR but the document total is 10.00 EUR.
+14,software,49.00,APPROVED,The document shows an invoice for an icon pack license which matches the claim description. The amount matches the claim and software is within the 200 EUR limit.
+15,equipment,-20.00,MANUAL_REVIEW,Credit note (negative amount): credit note 39718/2026 from TechShop d.o.o.. Check which earlier claim it refunds and offset it there.
+16,accommodation,115.00,APPROVED,"The document shows a one-night hotel stay in Vienna, fitting the claim description. The amount matches the claim and accommodation at 115.00 EUR per night is within the 120 EUR limit."
+17,accommodation,140.00,APPROVED,"The document shows a hotel stay, dinner, and parking, which fits the business trip claim. The amount matches the claim and meal without a named client is within the 30 EUR limit; accommodation at 110.00 EUR per night is within the 120 EUR limit."
+18,equipment,450.00,MANUAL_REVIEW,Needs review: equipment worth 450.00 EUR is over the 200 EUR approval limit; check that the purchase is needed and was agreed in advance.
+19,meal,24.80,APPROVED,"The document shows a lunch for two at a café, matching the claim description. The amount matches the claim and meal with client Muller GmbH is within the 80 EUR limit."
+20,transport,14.00,APPROVED,"The document shows a taxi ride for 14.00 EUR, which fits the claim description. The amount matches the claim and the taxi ride is for business."
+21,services,40.00,MANUAL_REVIEW,Needs review: the same receipt 32782/2026 from Print Studio Plus is also attached to claim 25; check which claim is valid and that it is paid only once.
+22,accommodation,300.00,REJECTED,"Rejected: accommodation costs 150.00 EUR per night, over the 120 EUR limit."
+23,meal,18.00,MANUAL_REVIEW,Needs review: the same receipt 33311/2026 from Kod Lale Restaurant is also attached to claim 8; check which claim is valid and that it is paid only once.
+24,transport,9.00,APPROVED,The document shows an airport bus ticket to Budapest matching the claim description. The amount matches the claim and public transport is always approved.
+25,services,40.00,MANUAL_REVIEW,Needs review: the same receipt 32782/2026 from Print Studio Plus is also attached to claim 21; check which claim is valid and that it is paid only once.
+26,services,150.00,APPROVED,"The document shows an online course and a technical book, which matches the claim description. The amount matches the claim and equipment and services is within the 200 EUR limit."
+27,services,100.00,APPROVED,The document shows a translation service invoice which matches the claim description. The amount matches the claim and services is within the 200 EUR limit.
+28,meal,40.00,REJECTED,"Rejected: meal without a named client costs 40.00 EUR, over the 30 EUR limit."
+29,other,45.00,REJECTED,Rejected: looks like a personal expense (The document shows generic items and does not match the vague claim description).
+30,equipment,530.00,MANUAL_REVIEW,Needs review: equipment and software and services worth 530.00 EUR is over the 200 EUR approval limit; check that the purchase is needed and was agreed in advance.
+31,services,35.00,APPROVED,"The document shows a day pass for a coworking space, which matches the claim description. The amount matches the claim and services is within the 200 EUR limit."
+32,transport,12.00,APPROVED,"The document shows a bus ticket from Novi Sad to Belgrade, matching the claim description. The amount matches the claim and public transport is always approved."
+33,transport,12.00,REJECTED,"Rejected: looks like a personal expense (The document shows a taxi ride at 3:10 AM on a Saturday, which does not fit the claim of a business meeting); the taxi ride on Saturday at 03:10 is outside working hours, so it does not count as business travel."
+34,equipment,150.00,APPROVED,The document shows a monitor purchase which matches the claim description. The amount matches the claim and equipment is within the 200 EUR limit.
+35,software,-12.00,MANUAL_REVIEW,Credit note (negative amount): credit note 96320/2026 from CloudNote Ltd. Check which earlier claim it refunds and offset it there.
+36,services,120.00,APPROVED,"The document shows a workshop room rental, which matches the claim description. The amount matches the claim and services is within the 200 EUR limit."
+37,transport,59.90,APPROVED,The document shows a train ticket from Berlin to Hamburg which fits the claim description for a client visit. The amount matches the claim and public transport is always approved.
+38,software,12.00,APPROVED,The document shows a monthly software license fee which matches the claim description. The amount matches the claim and software is within the 200 EUR limit.
+39,transport,30.00,APPROVED,The document shows a monthly public transport pass matching the claim description. The amount matches the claim and public transport is always approved.
+40,meal,6.00,APPROVED,"The bakery receipt shows breakfast items, which matches the claim description. The amount matches the claim and meal without a named client is within the 30 EUR limit."

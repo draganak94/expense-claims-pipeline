@@ -1,5 +1,5 @@
 id,category,amount_eur,decision,reasoning
-1,meal,22.00,REJECTED,"Rejected: alcohol is not reimbursed (Draft beer 0.5 l, Plum brandy 0.03 l)."
+1,meal,22.00,REJECTED,"Rejected: alcohol is not reimbursed (Draft beer 0.5 l, Plum brandy 0.03 l); looks like a personal expense (Document shows lunch with client at Hmelj Pub with two alcoholic drinks totaling 22 EUR, which fits the claim description of 'Lunch with client, Beta Ltd' but includes alcohol which is not reimbursable)."
 2,software,480.00,MANUAL_REVIEW,Needs review: software worth 480.00 EUR is over the 200 EUR approval limit; check that the purchase is needed and was agreed in advance.
 3,accommodation,110.00,APPROVED,"Document shows 1 night hotel stay in Belgrade for 110 EUR, matching claim description of conference in Belgrade, 1 night. The amount matches the claim and accommodation at 110.00 EUR per night is within the 120 EUR limit."
 4,meal,60.00,APPROVED,"Receipt shows lunch with client at Terasa Restaurant in Novi Sad, Serbia, with total 60 EUR, matching claim description of lunch with client, Omega Ltd. The amount matches the claim and meal with client Omega Ltd is within the 80 EUR limit."

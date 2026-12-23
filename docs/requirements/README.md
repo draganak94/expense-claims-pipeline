@@ -21,7 +21,7 @@ One requirement per line. Mark each `must` or `should`.
 - must: require the claimed amount to match the document.
 - must: send a document submitted more than once to manual review.
 - must: send a credit note (negative amount) to manual review.
-- must: support Ollama and any OpenAI-compatible API (Gemini, OpenAI and others), selected in `.env` or the environment.
+- must: work with any OpenAI-compatible API, local or cloud (Ollama, Gemini, OpenAI and others), set in `.env` or the environment.
 - must: space model requests by a configurable rate (`REQUESTS_PER_MINUTE`, default 15).
 - must: retry rate limits, server errors, timeouts and connection errors with exponential backoff, honouring `Retry-After`.
 - must: not crash on bad input or a failed model call; send the claim to manual review.

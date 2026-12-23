@@ -9,7 +9,7 @@ Diagram: [`diagram.md`](diagram.md).
 | Command line | `expenses/__main__.py`, `expenses/pipeline.py`: `run` | Reads the claims, runs each one, writes the results |
 | Parser | `expenses/documents.py`: `read_pdf`, `parse_document` | `pdftotext` (poppler-utils) and regex: vendor, number, date and time, line items, total. No model |
 | Fact extraction | `expenses/facts.py`: `extract_facts`, `validate_facts` | One model call per readable claim. The answer is checked and asked for once more if invalid |
-| Model providers | `expenses/providers.py`: `ask_model` | Ollama's API or the OpenAI-compatible API (Gemini, OpenAI and others), set in `.env`. Temperature 0, JSON schema output, shared rate limit and retries |
+| Model providers | `expenses/providers.py`: `ask_model` | One OpenAI-compatible call for local and cloud models (Ollama, Gemini and others), set in `.env`. Temperature 0, JSON schema output, shared rate limit and retries |
 | Decision | `expenses/policy.py`: `decide` | Applies the policy in code |
 | Policy | `policy.json` | Limits used by the code, rule texts sent to the model |
 | Input | `data/` | `claims.csv` and `documents/*.pdf` |
