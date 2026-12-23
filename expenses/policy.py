@@ -61,7 +61,7 @@ def decide(claim, doc, facts, duplicate_ids, policy):
     when = doc["when"]
     if facts["transport_type"] == "taxi" and when and (when.weekday() >= 5 or not limits["workday_from"] <= when.hour < limits["workday_until"]):
         rejects.append(f"the taxi ride on {when:%A at %H:%M} is outside working hours, so it does not count as business travel")
-    if sums["transport"]:
+    if category == "transport":
         details.append({"public": "public transport is always approved", "taxi": "the taxi ride is for business"}.get(facts["transport_type"], "transport for business"))
     capped = sum(sums[name] for name in CAPPED)
     if capped > limits["review_over"]:

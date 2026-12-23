@@ -1,5 +1,5 @@
 id,category,amount_eur,decision,reasoning
-1,meal,22.00,REJECTED,"Rejected: alcohol is not reimbursed (Draft beer 0.5 l, Plum brandy 0.03 l); looks like a personal expense (Document shows lunch with client at Hmelj Pub with two alcoholic drinks totaling 22 EUR, which fits the claim description of 'Lunch with client, Beta Ltd' but includes alcohol which is not reimbursable)."
+1,meal,22.00,REJECTED,"Rejected: alcohol is not reimbursed (Draft beer 0.5 l, Plum brandy 0.03 l)."
 2,software,480.00,MANUAL_REVIEW,Needs review: software worth 480.00 EUR is over the 200 EUR approval limit; check that the purchase is needed and was agreed in advance.
 3,accommodation,110.00,APPROVED,"Document shows 1 night hotel stay in Belgrade for 110 EUR, matching claim description of conference in Belgrade, 1 night. The amount matches the claim and accommodation at 110.00 EUR per night is within the 120 EUR limit."
 4,meal,60.00,APPROVED,"Receipt shows lunch with client at Terasa Restaurant in Novi Sad, Serbia, with total 60 EUR, matching claim description of lunch with client, Omega Ltd. The amount matches the claim and meal with client Omega Ltd is within the 80 EUR limit."
@@ -15,7 +15,7 @@ id,category,amount_eur,decision,reasoning
 14,software,49.00,APPROVED,"Document shows a single seat icon pack license for 49.00 EUR, matching claim description for UI icon pack. The amount matches the claim and software is within the 200 EUR limit."
 15,equipment,-20.00,MANUAL_REVIEW,Credit note (negative amount): credit note 39718/2026 from TechShop d.o.o.. Check which earlier claim it refunds and offset it there.
 16,accommodation,115.00,APPROVED,"Document shows 1 night accommodation in Vienna for trade fair, matches claim description. The amount matches the claim and accommodation at 115.00 EUR per night is within the 120 EUR limit."
-17,accommodation,140.00,APPROVED,Document shows 1 night hotel stay with dinner and parking; fits business trip claim description. The amount matches the claim and meal without a named client is within the 30 EUR limit; accommodation at 110.00 EUR per night is within the 120 EUR limit; public transport is always approved.
+17,accommodation,140.00,APPROVED,Document shows 1 night hotel stay with dinner and parking; fits business trip claim description. The amount matches the claim and meal without a named client is within the 30 EUR limit; accommodation at 110.00 EUR per night is within the 120 EUR limit.
 18,equipment,450.00,MANUAL_REVIEW,Needs review: equipment worth 450.00 EUR is over the 200 EUR approval limit; check that the purchase is needed and was agreed in advance.
 19,meal,24.80,APPROVED,"Receipt shows lunch with client at The Brew Café, matching claim description for 24.80 EUR. The amount matches the claim and meal with client Muller GmbH is within the 80 EUR limit."
 20,transport,14.00,APPROVED,"Document shows taxi ride to meet client at 14:20 on 15 Dec 2026, matching claim description. The amount matches the claim and the taxi ride is for business."
