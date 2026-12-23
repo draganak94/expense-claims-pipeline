@@ -1,4 +1,4 @@
-# nqode
+# Expense claims pipeline
 
 AI pipeline that processes employee expense claims. For each claim it reads the attached PDF and writes the expense category, the amount in EUR and a decision (`APPROVED`, `REJECTED` or `MANUAL_REVIEW`) with a short explanation.
 
