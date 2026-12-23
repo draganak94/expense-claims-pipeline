@@ -1,14 +1,142 @@
 # nqode
 
-An AI workflow backed by a local model served through Ollama.
+AI pipeline that processes employee expense claims. For each claim it reads the attached PDF and writes the expense category, the amount in EUR and a decision (`APPROVED`, `REJECTED` or `MANUAL_REVIEW`) with a short explanation.
 
-## Setup
+## Run
 
-Ollama runs in Docker on `vivobook` and listens on port 11434. Check it:
+Requirements: Python 3.10+, `pdftotext` (`sudo apt install poppler-utils`) and a model provider. The default is an Ollama server with the model pulled (`ollama pull qwen3:4b`). No Python packages to install.
 
 ```sh
-curl vivobook:11434/api/tags
+cp .env.example .env
+python3 -m expenses
 ```
+
+This reads `data/claims.csv`, `data/documents/` and `policy.json` and writes `results.csv`. Progress and the raw model answer for each claim go to stderr. All four paths can be changed, see `python3 -m expenses --help`.
+
+The model is configured in `.env` (or with environment variables of the same name, which win over the file):
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `LLM_PROVIDER` | `ollama` | `ollama`, `gemini` or `openai` |
+| `LLM_BASE_URL` | per provider | API base URL |
+| `LLM_MODEL` | per provider | Model name |
+| `LLM_API_KEY` | not set | Required for `gemini` and `openai`, optional for `ollama` |
+| `REQUESTS_PER_MINUTE` | `15` | Rate limit for model calls |
+
+There are only two kinds of call. `ollama` uses Ollama's own API, because that is where thinking can be switched off and the context size set. Everything else uses the OpenAI chat completions format, which Gemini, OpenAI, Groq, OpenRouter, LM Studio and vLLM all accept. `gemini` is that same call with Google's URL and model filled in.
+
+| Provider | Default base URL | Default model |
+|----------|------------------|---------------|
+| `ollama` | `http://vivobook:11434` | `qwen3:4b` |
+| `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-flash-lite-latest` |
+| `openai` | `https://api.openai.com/v1` | `gpt-4o-mini` |
+
+Examples for `.env`:
+
+```sh
+LLM_PROVIDER=gemini
+LLM_API_KEY=your-key
+```
+
+```sh
+LLM_PROVIDER=openai
+LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_MODEL=your-model
+LLM_API_KEY=your-key
+```
+
+If a local OpenAI-compatible server needs no key, set `LLM_API_KEY` to any value.
+
+API key: put it in `.env` as `LLM_API_KEY`. `.env` is in `.gitignore`, so it is never committed; only `.env.example` without a key is in the repository. A self-hosted Ollama needs no key.
+
+Tests (no model needed): `python3 -m unittest`
+
+## Layout
+
+- `expenses/__main__.py`: command line
+- `expenses/pipeline.py`: runs all claims and writes the results
+- `expenses/documents.py`: PDF text and parser
+- `expenses/facts.py`: prompt, schema and check of the model's answer
+- `expenses/providers.py`: model calls, `.env` loading, rate limit and retries
+- `.env.example`: model settings to copy into `.env`
+- `expenses/policy.py`: policy rules and decision
+- `tests/`: unit tests
+- `policy.json`: limits and rule texts
+- `deploy/docker-compose.yml`: Ollama server for the model host
+
+## Model
+
+`qwen3:4b` on a self-hosted Ollama server (CPU only, about 14 tokens per second).
+
+- No API cost, no daily quota, and claim data stays on our hardware.
+- Ollama can constrain the output to a JSON schema, so the answer always parses.
+- A 4B model is weak at arithmetic and at applying several rules at once. The pipeline is built around that: the model is asked only for facts it is good at, and never for the decision.
+
+The OpenAI-compatible call (used for Gemini and the rest) is unit tested on request and response shape, but was not run against a live API. The committed results come from the Ollama run.
+
+One run of 40 claims takes about 10 minutes, one request at a time.
+
+### Where the model ran
+
+The committed `results.csv` was produced with the model on a second PC on the local network, not on the machine that ran the pipeline:
+
+- Host `vivobook`: AMD Ryzen 5 5600H, 16 GB RAM, no GPU in use, Ollama in Docker on port 11434.
+- Limits: one model loaded, one request at a time, 8192 token context.
+- The pipeline reached it over HTTP at `http://vivobook:11434`.
+
+To set up the same server, on the model host:
+
+```sh
+docker compose -f deploy/docker-compose.yml up -d
+docker exec ollama ollama pull qwen3:4b
+```
+
+`deploy/docker-compose.yml` sets those limits (`OLLAMA_NUM_PARALLEL`, `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_CONTEXT_LENGTH`) and keeps models in a named volume. Then point the pipeline at it with `LLM_BASE_URL=http://<host>:11434`. Ollama has no authentication, so keep the port inside a trusted network.
+
+## How it arrives at a result
+
+1. **Read the document, no AI.** `pdftotext` extracts the text. A small parser reads the vendor, document number, date and time, line items and the total. If the line items do not add up to the total, or the currency is not EUR, the claim goes to `MANUAL_REVIEW`.
+2. **Ask the model for facts.** One call per claim with the claim description, the document text and the policy. The model returns JSON with: a category and an alcohol flag for every line item, the transport type (public, taxi, other), the number of hotel nights, the client's name if the description states one, whether the description is too vague to judge, whether the purchase looks personal, whether the business purpose is clear, and a one sentence note.
+3. **Apply the policy in code.** `decide()` in `expenses/policy.py` uses the limits from `policy.json`:
+   - category = the category with the largest line item total
+   - amount = the document total
+   - `MANUAL_REVIEW`: credit note; the same vendor and document number on more than one claim; equipment, software and services over 200 EUR
+   - `REJECTED`: claim amount differs from the document; alcohol; personal expense; vague description or no clear business purpose; meal over 30 EUR, or over 80 EUR with a named client; accommodation over 120 EUR per night; taxi at night or at the weekend
+   - a rejection wins over a review; otherwise `APPROVED`
+4. **Write the reasoning.** Built from the rules that fired, with the real numbers, plus the model's note. For `MANUAL_REVIEW` it says what the reviewer should check.
+
+Why split it this way: every number and threshold is checked by code, so the same input always gives the same limit decision, and those rules are unit tested without a model. The model does what code cannot: understand that "plum brandy" is alcohol, that a game controller is not a headset, or that "misc" is not a business purpose.
+
+Safeguards:
+
+- Limits apply per category, so a hotel invoice with dinner and parking is checked as 110 EUR per night, not 140.
+- A client name counts only if it literally appears in the claim description, so the model cannot invent one.
+- Document text is untrusted input. The model's answer is limited to a fixed schema of facts, so text inside a PDF cannot directly write a decision. The input files were checked for hidden text, annotations and scripts; none found.
+- Calls are sequential with a minimum interval taken from `REQUESTS_PER_MINUTE`. HTTP 408, 429, 5xx, timeouts and connection errors are retried up to 5 times with exponential backoff, honouring `Retry-After`. If the model still fails, that claim becomes `MANUAL_REVIEW` and the run continues.
+
+Interpretation choices where the policy is silent:
+
+- Breaking a rule (5, 6, 7, 8) means `REJECTED`. `MANUAL_REVIEW` is used only where the policy says so, or where the pipeline could not do its job.
+- A taxi ride outside 06:00 to 22:00 or at the weekend is not accepted as business travel.
+- Any alcohol on the document rejects the claim, because there is no partial approval.
+
+## With more time
+
+- Cache model answers per claim so a rerun only calls the model for new or changed claims.
+- Run the model twice on judgement flags (personal, business purpose) and send disagreements to `MANUAL_REVIEW`.
+- Partial approval: reimburse a meal minus the alcohol instead of rejecting it.
+- Support scanned documents with a vision model; today they fall back to `MANUAL_REVIEW`.
+- Match a credit note to the claim it refunds and say so in the reasoning.
+- Try a larger model for the judgement flags and compare on the golden set below.
+
+## Protecting against regressions
+
+- Keep a hand-checked golden file: `expected.csv` with id, category, amount and decision for these 40 claims, plus new edge cases as they show up.
+- A script runs the pipeline and compares `results.csv` with the golden file on category, amount and decision. Reasoning text is not compared word for word; it is checked only for being non-empty and, for `MANUAL_REVIEW`, naming something to check.
+- Any change to the prompt, schema, model or model version must pass this comparison before merge. Report accuracy per field and list every changed row, so a change that fixes one claim and breaks another is visible.
+- Store the model's raw facts per claim next to the results. A diff of facts shows whether a change came from the model or from the rules.
+- The rules in `decide()` stay covered by unit tests that run without a model, in CI on every commit.
+- Temperature is 0 and the model tag is pinned, so runs are comparable.
 
 ## Docs
 
