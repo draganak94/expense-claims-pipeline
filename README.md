@@ -122,6 +122,7 @@ Interpretation choices where the policy is silent:
 
 ## With more time
 
+- Steadier categories. Decisions were the same in all three full runs, but the 4B model's category for a few items moved between prompt versions; in the committed run the game controller in claim 10 is `other` where `equipment` would be better. A golden set (below) and a larger model for this one field would fix it.
 - Cache model answers per claim so a rerun only calls the model for new or changed claims.
 - Run the model twice on judgement flags (personal, business purpose) and send disagreements to `MANUAL_REVIEW`.
 - Partial approval: reimburse a meal minus the alcohol instead of rejecting it.
